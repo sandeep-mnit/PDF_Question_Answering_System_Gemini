@@ -4,12 +4,6 @@ import os
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 import google.generativeai as genai
 from langchain_google_genai import ChatGoogleGenerativeAI
-
-# from langchain.text_splitter import RecursiveCharacterTextSplitter
-# from langchain.vectorstores import FAISS
-# from langchain.chains.question_answering import load_qa_chain
-# from langchain.promts import PromtTemplate
-
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_classic.chains import RetrievalQA
@@ -62,18 +56,14 @@ def get_conversational_chain(vectorstore):
     Question:\n{question}\n
     Answer
     """
-    # model = ChatGoogleGenerativeAI(model="gemini-1.5-pro",temperature=0.3)
     model = ChatGoogleGenerativeAI(
-        model="models/gemini-2.5-pro",
-        # model_kwargs={"api_version": "v1"},
+        model="gemini-2.5-flash",
         temperature=0.3
     )
-    # prompt = PromptTemplate(template=prompt_template, input_variables=["context","question"])
     prompt = PromptTemplate(
         template=prompt_template,
         input_variables=["context", "query"]
     )
-    # chain = load_qa_chain(model,chain_type="stuff",prompt=prompt)
     retriever = vectorstore.as_retriever()
     chain = RetrievalQA.from_chain_type(
         llm = model,
@@ -82,7 +72,6 @@ def get_conversational_chain(vectorstore):
         chain_type_kwargs = {"prompt": prompt}
     )
     return chain
-
 
 def user_input(user_question):
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
@@ -97,19 +86,6 @@ def user_input(user_question):
     response = chain({"query": user_question})
     st.write("Reply:", response["result"])
     
-# def user_input(user_question):
-#     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
-#     new_db = FAISS.load_local("faiss_index",embeddings)
-#     docs = new_db.similarity_search(user_question)
-    
-#     chain = get_conversational_chain(new_db)   
-#     response = chain(
-#         {"input_documents":docs, "question":user_question},
-#         return_only_outputs=True
-#     )
-#     print(response)
-#     st.write("Reply: ", response["output_text"])
-
 def main():
     st.set_page_config("Chat PDF")
     st.header("Chat with PDF using Gemini ")
@@ -120,7 +96,6 @@ def main():
         user_input(user_question)
     with st.sidebar:
         st.title("Menu")
-        # pdf_docs = st.file_uploader("Upload your PDF files and click on the submit to proceed")
         pdf_docs = st.file_uploader(
             "Upload your PDF files and click on the submit to proceed",
             accept_multiple_files=True
